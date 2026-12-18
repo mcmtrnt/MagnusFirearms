@@ -1,6 +1,28 @@
+// --- Spam protection ---
+// Real people take more than a few seconds to fill out a form, and never see
+// the hidden "website" field. Bots usually submit instantly and fill every field.
+const MIN_FILL_MS = 3000;
+const modalOpenedAt = {};
+
+document.addEventListener('shown.bs.modal', function(e) {
+    modalOpenedAt[e.target.id] = Date.now();
+});
+
+function isLikelyBot(modalId, honeypotId) {
+    if (document.getElementById(honeypotId).value !== "") return true;
+    const openedAt = modalOpenedAt[modalId];
+    if (!openedAt || Date.now() - openedAt < MIN_FILL_MS) return true;
+    return false;
+}
+
 function sendEmail() {
     const form = document.getElementById('contactForm');
     if (form.checkValidity()) {
+        if (isLikelyBot('contactModal', 'contactWebsite')) {
+            // Pretend it worked so the bot moves on
+            clearModal();
+            return;
+        }
         var data = {
             service_id: 'service_dor6xx9',
             template_id: 'template_8gk2kci',
@@ -41,6 +63,7 @@ function clearModal()
     document.getElementById('caliber').value = "";
     document.getElementById('thread pitch').value = "";
     document.getElementById('message').value = "";
+    document.getElementById('contactWebsite').value = "";
     document.getElementById('contactError').classList.add('d-none');
     document.getElementById('contactForm').classList.remove('was-validated');
 
@@ -90,7 +113,8 @@ function onCaliberChange()
 function clearNewsletterModal()
 {
     document.getElementById('newsletterEmail').value = "";
-    document.getElementById('newsletterPhone').value = "";
+    document.getElementById('newsletterName').value = "";
+    document.getElementById('newsletterWebsite').value = "";
     document.getElementById('newsletterDob').value = "";
     document.getElementById('newsletterError').classList.add('d-none');
 

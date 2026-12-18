@@ -427,6 +427,10 @@
                                 You must be 18 or older to subscribe
                             </div>
                         </div>
+                        <div class="hp-field" aria-hidden="true">
+                            <label for="newsletterWebsite">Website</label>
+                            <input type="text" id="newsletterWebsite" name="website" tabindex="-1" autocomplete="off">
+                        </div>
                         <button type="submit" class="btn btn-primary">Subscribe</button>
                     </form>
                 </div>
@@ -475,6 +479,11 @@
                 dobInput.setCustomValidity('');
             }
             if (form.checkValidity()) {
+                if (isLikelyBot('newsletterModal', 'newsletterWebsite')) {
+                    // Pretend it worked so the bot moves on
+                    clearNewsletterModal();
+                    return;
+                }
                 var data = {
                     service_id: 'service_dor6xx9',
                     template_id: 'template_8gk2kci',
@@ -569,6 +578,10 @@
                             </div>
                             <div class="mb-3">
                                 <label id="thread_pitch_msg" for="message" class="form-label"></label>
+                            </div>
+                            <div class="hp-field" aria-hidden="true">
+                                <label for="contactWebsite">Website</label>
+                                <input type="text" id="contactWebsite" name="website" tabindex="-1" autocomplete="off">
                             </div>
                             <div class="mb-3">
                                 <label for="message" class="form-label">Message</label>
